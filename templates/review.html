@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Повторение - Word Cards{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="text-align: center; margin-bottom: 24px;">
+        <h2>Режим повторения</h2>
+        <p style="color: #64748b;">Осталось карточек: {{ remaining_count }}</p>
+    </div>
+
+    <div style="background: #f8fafc; padding: 40px; border-radius: 12px; margin: 20px 0; text-align: center; min-height: 300px; display: flex; flex-direction: column; justify-content: center;">
+        {% if not show_translation %}
+
+        <div style="font-size: 2.5em; font-weight: 600; margin-bottom: 30px; color: #1e293b;">
+            {{ card.word }}
+        </div>
+        <div style="margin-bottom: 20px;">
+            <span class="tag">{{ card.category }}</span>
+            <span class="difficulty {{ card.difficulty }}">
+                {% if card.difficulty == 'easy' %}Легко
+                {% elif card.difficulty == 'medium' %}Средне
+                {% else %}Сложно{% endif %}
+            </span>
+        </div>
+        <button onclick="showTranslation()" class="btn btn-primary" style="font-size: 1.1em;">
+            Показать перевод
+        </button>
+        {% else %}
+        <div style="font-size: 2em; font-weight: 600; margin-bottom: 20px; color: #1e293b;">
+            {{ card.word }}
+        </div>
+        <div style="font-size: 1.5em; color: #475569; margin-bottom: 30px;">
+            {{ card.translation }}
+        </div>
+        {% if card.example %}
+<div style="text-align: left; background: white; padding: 16px; border-radius: 8px; margin-bottom: 30px;">
+    <div style="font-weight: 500; margin-bottom: 12px; color: #374151;">Пример:</div>
+    <div style="padding-left: 12px; border-left: 3px solid #3b82f6; color: #64748b; font-style: italic;">
+        "{{ card.example }}"
+    </div>
+</div>
+{% endif %}
+
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <form method="post" action="/cards/{{ card.id }}/learned" style="display: inline;">
+                <button type="submit" class="btn btn-success" style="font-size: 1.1em;">
+                    Я выучил
+                </button>
+            </form>
+            <button onclick="nextCard()" class="btn btn-secondary">
+                Следующая карточка
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <div style="text-align: center;">
+        <a href="/cards" class="btn" style="background: #64748b; color: white;">
+            На главную
+        </a>
+    </div>
+</div>
+
+<script>
+function showTranslation() {
+    const url = new URL(window.location.href);
+    url.searchParams.set('show_translation', 'true');
+    url.searchParams.set('card_id', '{{ card.id }}'); // Сохраняем ID текущей карточки
+    window.location.href = url.toString();
+}
+
+function nextCard() {
+    window.location.href = '/cards/review';
+}
+</script>
+{% endblock %}

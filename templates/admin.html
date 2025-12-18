@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Панель администратора - Word Cards{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="text-align: center; margin-bottom: 24px;">
+        <h2>Панель администратора</h2>
+        <p style="color: #64748b;">Статистика пользователей</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; text-align: center;">
+            <div>
+                <div style="font-size: 1.5em; font-weight: bold; color: #3b82f6;">{{ user_stats|length }}</div>
+                <div style="font-size: 0.8em; color: #64748b;">Всего пользователей</div>
+            </div>
+            <div>
+                <div style="font-size: 1.5em; font-weight: bold; color: #10b981;">{{ user_stats|sum(attribute='total_cards') }}</div>
+                <div style="font-size: 0.8em; color: #64748b;">Всего карточек</div>
+            </div>
+            <div>
+                <div style="font-size: 1.5em; font-weight: bold; color: #f59e0b;">{{ user_stats|sum(attribute='learned_cards') }}</div>
+                <div style="font-size: 0.8em; color: #64748b;">Выучено карточек</div>
+            </div>
+        </div>
+    </div>
+
+    <h3 style="margin-bottom: 16px;">Статистика по пользователям</h3>
+    
+    <div class="cards-grid">
+        {% for stat in user_stats %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; font-size: 1.1em;">{{ stat.user.username }}</div>
+                    {% if stat.user.is_admin %}
+                    <span class="tag" style="background: #fef3c7; color: #92400e;">Админ</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin: 12px 0;">
+                <div>
+                    <div style="font-size: 1.2em; font-weight: bold; color: #3b82f6;">{{ stat.total_cards }}</div>
+                    <div style="font-size: 0.7em; color: #64748b;">Всего</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.2em; font-weight: bold; color: #10b981;">{{ stat.learned_cards }}</div>
+                    <div style="font-size: 0.7em; color: #64748b;">Выучено</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.2em; font-weight: bold; color: #f59e0b;">{{ stat.review_cards }}</div>
+                    <div style="font-size: 0.7em; color: #64748b;">На изучении</div>
+                </div>
+            </div>
+
+            <div style="color: #64748b; font-size: 0.8em;">
+                Зарегистрирован: {{ stat.user.created_at }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

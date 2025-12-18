@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+    <h3 style="margin-bottom: 16px;">Новая карточка</h3>
+    <form method="post" action="/cards/new">
+        <div class="compact-form">
+            <div class="form-group">
+                <input type="text" name="word" placeholder="Слово" required>
+            </div>
+            <div class="form-group">
+                <input type="text" name="translation" placeholder="Перевод" required>
+            </div>
+        </div>
+
+        <div class="compact-form">
+            <div class="form-group">
+                <select name="language">
+                    <option value="en">English</option>
+                    <option value="de">Deutsch</option>
+                    <option value="fr">Français</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <select name="category">
+                    <option value="general">Общее</option>
+                    <option value="food">Еда</option>
+                    <option value="travel">Путешествия</option>
+                    <option value="work">Работа</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <select name="difficulty">
+                    <option value="easy">Легко</option>
+                    <option value="medium" selected>Средне</option>
+                    <option value="hard">Сложно</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <input type="text" name="example" placeholder="Пример использования (опционально)">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Добавить карточку</button>
+    </form>
+</div>
+
+<div class="card">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; text-align: center;">
+        <div>
+            <div style="font-size: 1.5em; font-weight: bold; color: #3b82f6;">{{ cards|length }}</div>
+            <div style="font-size: 0.8em; color: #64748b;">Всего карточек</div>
+        </div>
+        <div>
+            <div style="font-size: 1.5em; font-weight: bold; color: #10b981;">{{ review_count }}</div>
+            <div style="font-size: 0.8em; color: #64748b;">Для повторения</div>
+        </div>
+    </div>
+</div>
+
+<div class="cards-grid">
+    {% for card in cards %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+            <div style="flex: 1;">
+                <div style="font-weight: 600; font-size: 1.1em;">{{ card.word }}</div>
+                <div style="color: #475569; margin-top: 2px;">{{ card.translation }}</div>
+            </div>
+            <span class="difficulty {{ card.difficulty }}">
+                {% if card.difficulty == 'easy' %}Легко
+                {% elif card.difficulty == 'medium' %}Средне
+                {% else %}Сложно{% endif %}
+            </span>
+        </div>
+
+        <div class="card-meta">
+            <span class="tag">
+                {% if card.language == 'en' %}EN
+                {% elif card.language == 'de' %}DE
+                {% elif card.language == 'fr' %}FR
+                {% else %}{{ card.language }}{% endif %}
+            </span>
+            <span class="tag">{{ card.category }}</span>
+        </div>
+
+        {% if card.example %}
+        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9;">
+            <div style="font-size: 0.8em; color: #64748b;">
+                <div style="margin-bottom: 4px;">Пример: {{ card.example }}</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+            {% if card.in_review %}
+                <form action="/cards/{{ card.id }}/learned" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-success btn-small">
+                        Изучена
+                    </button>
+                </form>
+            {% else %}
+                <form action="/cards/{{ card.id }}/return" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-warning btn-small">
+                        Вернуть в повторение
+                    </button>
+                </form>
+            {% endif %}
+
+            <form action="/cards/{{ card.id }}/delete" method="post" style="display: inline;">
+                <button type="submit" class="btn btn-danger btn-small" onclick="return confirm('Удалить карточку?')">
+                    Удалить
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

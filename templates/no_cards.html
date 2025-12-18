@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Нет карточек - Word Cards{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="text-align: center; padding: 60px 20px;">
+        <h2 style="margin-bottom: 16px; color: #1e293b;">Карточек пока нет</h2>
+        <p style="color: #64748b; margin-bottom: 30px; max-width: 400px; margin-left: auto; margin-right: auto;">
+            Добавьте карточку, чтобы начать обучение
+        </p>
+
+        <a href="/cards" class="btn btn-primary" style="font-size: 1.1em;">
+            Добавить карточку
+        </a>
+    </div>
+</div>
+{% endblock %}
