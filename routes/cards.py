@@ -15,16 +15,17 @@ def get_current_user(username: str = Cookie(default=None), db: Session = Depends
         return None
     return db.query(User).filter(User.username == username).first()
 
-
 @card_router.get("/", response_class=HTMLResponse)
 async def cards_dashboard(
         request: Request,
+        edit_card_id: int = None,
         username: str = Cookie(default=None),
         db: Session = Depends(get_db)
 ):
     current_user = get_current_user(username, db)
     if not current_user:
         return RedirectResponse(url="/users/login", status_code=303)
+
     user_cards = db.query(WordCard).filter(WordCard.user_id == current_user.id).all()
     review_cards = db.query(WordCard).filter(
         and_(
@@ -32,6 +33,11 @@ async def cards_dashboard(
             WordCard.in_review == True
         )
     ).all()
+    if edit_card_id:
+        for card in user_cards:
+            if card.id == edit_card_id:
+                card.edit_mode = True
+                break
     return templates.TemplateResponse("index.html", {
         "request": request,
         "cards": user_cards,
@@ -198,3 +204,35 @@ async def admin_panel(
         "user_stats": user_stats,
         "current_user": current_user
     })
+@card_router.post("/{card_id}/update")
+async def update_card(
+        card_id: int,
+        word: str = Form(...),
+        translation: str = Form(...),
+        language: str = Form("en"),
+        category: str = Form("general"),
+        difficulty: str = Form("medium"),
+        example: str = Form(""),
+        in_review: bool = Form(True),
+        username: str = Cookie(default=None),
+        db: Session = Depends(get_db)
+):
+    current_user = get_current_user(username, db)
+    if not current_user:
+        return RedirectResponse(url="/users/login", status_code=303)
+    card = db.query(WordCard).filter(
+        and_(
+            WordCard.id == card_id,
+            WordCard.user_id == current_user.id
+        )
+    ).first()
+    if card:
+        card.word = word
+        card.translation = translation
+        card.language = language
+        card.category = category
+        card.difficulty = difficulty
+        card.example = example.strip()
+        card.in_review = in_review
+        db.commit()
+    return RedirectResponse(url="/cards", status_code=303)
