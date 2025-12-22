@@ -63,6 +63,20 @@
 <div class="cards-grid">
     {% for card in cards %}
     <div class="card">
+        {% if card.edit_mode %}
+        <!-- Режим редактирования -->
+        <form method="post" action="/cards/{{ card.id }}/update">
+            <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+                <input type="text" name="word" value="{{ card.word }}" style="flex: 1; padding: 6px;">
+                <input type="text" name="translation" value="{{ card.translation }}" style="flex: 1; padding: 6px;">
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button type="submit" class="btn btn-success btn-small">Сохранить</button>
+                <a href="/cards" class="btn btn-secondary btn-small">Отмена</a>
+            </div>
+        </form>
+        {% else %}
+        <!-- Режим просмотра -->
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
             <div style="flex: 1;">
                 <div style="font-weight: 600; font-size: 1.1em;">{{ card.word }}</div>
@@ -94,6 +108,14 @@
         {% endif %}
 
         <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+            <!-- Кнопка редактирования -->
+            <form method="get" action="/cards">
+                <input type="hidden" name="edit_card_id" value="{{ card.id }}">
+                <button type="submit" class="btn btn-small" style="background: #3b82f6; color: white;">
+                    Редактировать
+                </button>
+            </form>
+
             {% if card.in_review %}
                 <form action="/cards/{{ card.id }}/learned" method="post" style="display: inline;">
                     <button type="submit" class="btn btn-success btn-small">
@@ -114,6 +136,7 @@
                 </button>
             </form>
         </div>
+        {% endif %}
     </div>
     {% endfor %}
 </div>
